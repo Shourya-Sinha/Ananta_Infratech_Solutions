@@ -35,6 +35,8 @@ const options = {
 };
 const openApiSpec = exports.openApiSpec = (0, _swaggerJsdoc.default)(options);
 function mountApiDocs(app) {
+  // Do not publish the full API surface in production unless explicitly enabled.
+  if (process.env.NODE_ENV === "production" && process.env.ENABLE_API_DOCS !== "true") return;
   app.get("/api/v1/openapi.json", (_req, res) => res.json(openApiSpec));
   app.use("/api/v1/docs", _swaggerUiExpress.default.serve, _swaggerUiExpress.default.setup(openApiSpec));
 }

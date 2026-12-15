@@ -642,3 +642,31 @@ The mobile app no longer opens straight on Login. A signed-out user lands on a *
 Verified: API unit tests (incl. contact-form validation), mobile ESLint, Android Metro production bundle, `npm run version:check`.
 
 **Not included yet:** an in-app font-size slider (the phone's own font size already applies), dark mode, and a live (rather than static) company history. Let us know if you want any of these.
+
+## Security review (latest)
+
+**Fixed in this release**
+
+| Area | Risk found | Fix |
+|---|---|---|
+| Rate limits behind tunnel/proxy | Every request looked like it came from one address, so one attacker could lock out all logins. | `TRUST_PROXY` setting (set `1` behind Cloudflare tunnel / nginx). |
+| Public contact form | Could be used to flood Super Admin inboxes and push notifications. | 5 messages per 15 min per IP. |
+| File uploads (worker documents, salary receipts) | Only the client-claimed type was checked, so HTML or scripts could be stored as a "document". | Allow-list (JPG, PNG, WEBP, HEIC, PDF) and real magic-byte check. |
+| CORS | Wildcard origin also allowed credentials. | Credentials only when an explicit origin list is set (the admin panel uses bearer tokens, not cookies). |
+| API documentation | Full endpoint list (Swagger) published in production. | Disabled in production unless `ENABLE_API_DOCS=true`. |
+| Android release build | Cleartext HTTP allowed in release builds (man-in-the-middle on Wi-Fi). | Removed from main manifest. Debug builds keep it for local development. |
+| Old / unidentified clients | Pre-version builds could still connect. | Blocked with 426 (see version control section). |
+| Dependencies | 81 known advisories (5 critical, 23 high). | Semver-safe fixes applied: 67 remaining (2 critical, 16 high). |
+
+**Already sound (checked):** tokens stored in device Keychain/Keystore; Android backups disabled; logs redact authorization headers and passwords; error responses don't leak stack traces; request bodies are validated with schemas before use; socket connections require a valid token; login and OTP endpoints are rate-limited; documents are stored on external storage, not served by the API.
+
+**Still open (needs a planned change, not a quick patch)**
+- **Mongoose 8 → 9 and MongoDB driver** (critical advisories: a filter-sanitising bypass and an SRV redirect issue). The only fix is a major upgrade. It needs the database integration tests, which can't run in this sandbox, so it must be done on a machine with MongoDB.
+- **zod 3 → 4** (high): major upgrade that changes validation schemas across the app.
+- **React Native Firebase 20.x, @react-navigation 6 → 7, socket.io/ws** (high): major upgrades, with the same testing need.
+
+**Suggested extra layers (not built yet, need your approval)**
+- App lock with device PIN or fingerprint before showing salary and wallet screens.
+- Blocking screenshots and screen recording on salary screens (a small native Android change).
+- Root/tampered-device detection, and certificate pinning to the production API.
+- Setting `TRUST_PROXY=1` and `MOBILE_UPDATE_URL` on the server.
