@@ -11,6 +11,7 @@ import { IdCardScreen } from "@/features/company/IdCardScreen";
 import { NotificationsScreen } from "@/features/shared/NotificationsScreen";
 import { SupportScreen } from "@/features/shared/SupportScreen";
 import { ProfileScreen } from "@/features/shared/ProfileScreen";
+import { SettingsScreen } from "@/features/guest/SettingsScreen";
 
 const HomeStack = makeStack([
   ["WorkerHome", WorkerHomeScreen, "Home"],
@@ -34,7 +35,8 @@ const ServicesStack = makeStack([
   ["Leave", LeaveScreen, "Leave"],
   ["Notifications", NotificationsScreen, "Notifications"],
   ["Support", SupportScreen, "Support"],
-  ["IdCard", IdCardScreen, "My ID Card"]
+  ["IdCard", IdCardScreen, "My ID Card"],
+  ["AppSettings", SettingsScreen, "Settings"]
 ], "ServicesHome");
 
 /**

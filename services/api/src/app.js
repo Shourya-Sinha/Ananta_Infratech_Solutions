@@ -33,6 +33,7 @@ var _equipment = require("./modules/equipment/equipment.routes");
 var _diary = require("./modules/diary/diary.routes");
 var _media = require("./modules/media/media.routes");
 var _company = require("./modules/company/company.routes");
+var _public = require("./modules/public/public.routes");
 var _openapi = require("./config/openapi");
 var _corsConfig = require("./config/cors");
 var _versionGate = require("./middleware/versionGate");
@@ -107,6 +108,8 @@ function createApp() {
   app.use("/api/v1", _versionGate.versionGate);
   (0, _openapi.mountApiDocs)(app); // GET /api/v1/docs (Swagger UI), /api/v1/openapi.json
 
+  // Public (no-login) guest content + "message Super Admin" contact form.
+  app.use("/api/v1/public", _public.publicRouter);
   app.use("/api/v1/auth", _auth.authRouter);
   app.use("/api/v1/permissions", _permissions.permissionsRouter);
   app.use("/api/v1/users", _user.usersRouter);

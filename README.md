@@ -535,7 +535,7 @@ Display rounding previously hid paise: the Payroll rate header showed **₹94/hr
 
 ## Total version control (latest)
 
-API, Admin Web and Mobile are locked to **one release version** (`RELEASE_VERSION` in `packages/constants/src/version.js`, currently **1.1.0**; `npm run version:check` — part of `npm run verify` — fails if `app.json`/package versions drift). Every official client sends `x-client` + `x-app-version` on every API request (and socket handshake). On any mismatch the API rejects with **HTTP 426 `FORCE_UPDATE`** (public `GET /api/v1/system/version` stays reachable so old clients can learn the required version). Clients respond with a **strict, non-dismissible popup**: mobile shows "Update required → Update the app" (store link from `MOBILE_UPDATE_URL`), Admin Web shows "Admin panel update required → Refresh now" (hard reload to the new bundle). Admin also checks on load/focus and on every response's `x-release-version` header, mobile checks on start/foreground — so a deploy instantly locks outdated tabs/apps until they match. **Release process:** bump the versions together → deploy API + Admin Web → publish the mobile build.
+API, Admin Web and Mobile are locked to **one release version** (`RELEASE_VERSION` in `packages/constants/src/version.js`, currently **1.2.0**; `npm run version:check` — part of `npm run verify` — fails if `app.json`/package versions drift). Every official client sends `x-client` + `x-app-version` on every API request (and socket handshake). On any mismatch the API rejects with **HTTP 426 `FORCE_UPDATE`** (public `GET /api/v1/system/version` stays reachable so old clients can learn the required version). Clients respond with a **strict, non-dismissible popup**: mobile shows "Update required → Update the app" (store link from `MOBILE_UPDATE_URL`), Admin Web shows "Admin panel update required → Refresh now" (hard reload to the new bundle). Admin also checks on load/focus and on every response's `x-release-version` header, mobile checks on start/foreground — so a deploy instantly locks outdated tabs/apps until they match. **Release process:** bump the versions together → deploy API + Admin Web → publish the mobile build.
 
 > **Historical note (pre-migration):** the old Expo build once crashed with `_ExpoFontLoader...getLoadedFonts is not a function` due to an expo-font version mismatch. That entire class of issue is gone with the pure React Native migration — icons now come from `react-native-vector-icons` with the font bundled in the native project. If Metro ever serves a stale bundle, restart it with `npx react-native start --reset-cache` from `apps/mobile`.
 
@@ -603,10 +603,42 @@ LOGO.png will make the launcher icon sharper.
 
 **Release/version bump:** bump `@ananta/constants` + the package versions
 as usual (`npm run version:check`), plus `versionName`/`versionCode` in
-`apps/mobile/android/app/build.gradle` (currently 1.1.0 / 10100).
+`apps/mobile/android/app/build.gradle` (currently 1.2.0 / 10200).
 
 ## Mobile errors & toasts (latest)
 
 **Exact server errors, always.** The API already sent precise reasons (e.g. a 422's per-field validation messages), but axios failures bypassed the app's success-path parsing, so users saw the generic "Request failed with status code 422". `unwrap()` in `apps/mobile/src/lib/apiClient.js` now normalizes every failure via `normalizeApiError()`: validation errors expand per field ("Mobile number: Enter a valid Indian mobile number · Password: must contain a number…"), other errors keep the server's own message (already-registered, wrong OTP…), and connectivity failures say so plainly. The normalized error carries `code`/`status`/`fieldErrors` for programmatic handling.
 
 **Custom toasts, not system alerts.** A branded toast system (`apps/mobile/src/components/Toast.jsx`, zustand store + `ToastHost` mounted at the app root) replaces `Alert.alert` for all success/error/warning/info messages app-wide (registration, OTP, attendance, advances, kharchi, salary rate, documents, announcements, leave, push foreground notifications…): slides in at the top, colour-coded icon (teal success, red error, amber warning, blue info), auto-dismisses, and every toast has a **close (×) button**. Use `toast.success/error/warning/info(title, message)` anywhere. Only genuinely interactive choices (Delete announcement?, Take Photo vs Library) still use `Alert`, because a toast cannot ask a question.
+
+## Welcome, guest mode & company features (latest)
+
+The mobile app no longer opens straight on Login. A signed-out user lands on a **Welcome** screen, then can explore the app as a guest before signing in.
+
+**Signed-out flow (`apps/mobile/src/app/AuthNavigator.jsx`)**
+- **Welcome** (first screen): animated company logo, highlights, "Get started", "Sign in", "Register".
+- **Guest tabs** (`GuestTabs.jsx`): **Home** (live Super Admin notice, company stats, locked features, how it works) · **Wages** (daily wage rates for each trade, with indicative hourly and monthly figures to the paisa) · **Company** (hub, Our history, Company profile) · **Settings**.
+- Account features (attendance, salary, advances, documents, notices, inbox) are shown as locked and open **Login** when tapped.
+- **Message Super Admin** (`ContactAdminScreen.jsx`) works without signing in. The Login and Register screens link to it on errors and pass the error text along, so the admin sees what went wrong.
+- Every guest screen has a **Home** button; the website button is on every guest screen.
+
+**Settings (`features/guest/SettingsScreen.jsx`)**
+- Accent colour (Amber, Teal, Sky, Violet), saved on the phone (`stores/prefsStore.js`). It colours the tab bar pill, accent buttons and highlights.
+- Also available to signed-in Managers and Workers under More / Services.
+
+**Backend (`services/api/src/modules/public/`)** — no login required
+- `GET /api/v1/public/work-types`: active trades with the indicative daily wage.
+- `GET /api/v1/public/announcements`: Super Admin notices for everyone (audience ALL).
+- `POST /api/v1/public/contact`: guest message. Creates an inbox notification and a push for every active Super Admin.
+
+**Broadcasts**: publishing an announcement now also sends a notification and push to every active user in its audience (`company.routes.js → broadcastAnnouncement`). This is best-effort and never blocks the publish.
+
+**Company content** is in `apps/mobile/src/content/companyInfo.js` (facts taken from the company website). Edit that file, not the screens.
+
+**Strict version control (verified):** every `/api/v1` request must come from an official client (`x-client: mobile` or `admin-web`) on exactly the server release version. Anything else, including builds from before the version headers existed (which send no header), gets **HTTP 426 `FORCE_UPDATE`**, and the app shows the non-dismissible update screen. Only `/system/version`, `/status`, `/health` and the docs stay reachable. Set `MOBILE_UPDATE_URL` on the server to the APK/store link; if it is empty, the update screen tells the user to get the latest app from their admin instead of opening a random store page.
+
+**Release 1.2.0**: this change bumps the whole release train (API, Admin, Mobile) to 1.2.0 / Android versionCode 10200. Older app builds get the strict "update required" popup, as with every release.
+
+Verified: API unit tests (incl. contact-form validation), mobile ESLint, Android Metro production bundle, `npm run version:check`.
+
+**Not included yet:** an in-app font-size slider (the phone's own font size already applies), dark mode, and a live (rather than static) company history. Let us know if you want any of these.

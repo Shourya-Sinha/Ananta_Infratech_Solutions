@@ -23,6 +23,32 @@ const router = Router();
 router.use(authenticate);
 
 // ---------------- Announcements -------------------------------------------
+/** Notify every active user in the announcement's audience (push + inbox). */
+async function broadcastAnnouncement(doc) {
+  try {
+    const { Role } = require("../../db/models/Role");
+    const { User } = require("../../db/models/User");
+    const baseRoles = doc.audience === "WORKERS" ? ["WORKER"] : doc.audience === "MANAGERS" ? ["MANAGER"] : ["SUPER_ADMIN", "MANAGER", "WORKER"];
+    const roles = await Role.find({ baseRole: { $in: baseRoles } }).select("_id");
+    const users = await User.find({ role: { $in: roles.map((r) => r._id) }, status: "ACTIVE" }).select("_id");
+    await Promise.all(
+      users.map((u) =>
+        NotificationService.send({
+          recipient: u._id.toString(),
+          type: "ANNOUNCEMENT",
+          title: doc.title,
+          body: doc.body.length > 140 ? `${doc.body.slice(0, 137)}...` : doc.body,
+          data: { announcementId: doc._id.toString() }
+        }).catch(() => null)
+      )
+    );
+  } catch (err) {
+    // Broadcast is best-effort; the announcement itself is already saved.
+    require("../../config/logger").logger.warn({ err }, "Announcement broadcast failed");
+  }
+}
+
+// ---------------- Announcements -------------------------------------------
 function audienceFor(role) {
   return role === "WORKER" ? ["ALL", "WORKERS"] : role === "MANAGER" ? ["ALL", "MANAGERS"] : ["ALL", "WORKERS", "MANAGERS"];
 }
@@ -48,6 +74,9 @@ router.post("/announcements", requirePermission("announcement.manage"), asyncHan
   const input = announcementSchema.parse(req.body);
   const doc = await Announcement.create({ ...input, expiresAt: input.expiresAt ? new Date(input.expiresAt) : undefined, createdBy: req.auth.userId });
   await AuditService.log({ actor: req.auth.userId, action: "ANNOUNCEMENT_CREATED", targetType: "Announcement", targetId: doc._id.toString(), after: { title: doc.title, audience: doc.audience } });
+  // Broadcast: push + inbox notification to every active user in the audience.
+  // Fire-and-forget so a push failure can never fail the publish.
+  void broadcastAnnouncement(doc);
   res.status(201).json({ success: true, data: doc });
 }));
 // Admin management list includes inactive/expired items.
