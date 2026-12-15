@@ -41,6 +41,9 @@ var _version = require("./config/version");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function createApp() {
   const app = (0, _express.default)();
+  // Behind a tunnel/reverse proxy every request would otherwise look like it comes from the
+  // proxy, so one attacker could exhaust the rate limit for everyone. Set TRUST_PROXY=1.
+  if (_env.env.TRUST_PROXY > 0) app.set("trust proxy", _env.env.TRUST_PROXY);
   // Helmet's defaults (Referrer-Policy: no-referrer, CORP: same-origin) break
   // two different things that both look like "the video will not play":
   //   - no-referrer makes YouTube embeds return error 153 if this process also
@@ -61,7 +64,7 @@ function createApp() {
   }));
   app.use((0, _cors.default)({
     origin: (0, _corsConfig.corsOriginDelegate)(_env.env.CORS_ORIGIN),
-    credentials: true
+    credentials: _env.env.CORS_ORIGIN !== "*"
   }));
   app.use(_express.default.json({
     limit: "2mb"

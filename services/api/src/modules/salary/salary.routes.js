@@ -220,7 +220,7 @@ payrollRouter.post("/receipts/ocr-preview", (0, _rbac.requireAnyPermission)("sal
 }));
 const receiptUpload = (() => {
   const multer = require("multer");
-  return multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } });
+  return multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 }, fileFilter: require("../../middleware/uploadPolicy").fileFilter });
 })();
 const markWorkerPaidSchema = _zod.z.object({
   amountRupees: _zod.z.coerce.number().positive().optional(),
@@ -233,7 +233,7 @@ const markWorkerPaidSchema = _zod.z.object({
 // Mark ONE worker paid, optionally with the UPI/bank receipt image. When an
 // image and/or ocrText is supplied, OCR fields are extracted and stored on
 // the receipt; admin-confirmed fields always win over OCR guesses.
-payrollRouter.post("/:month/workers/:workerId/mark-paid", (0, _rbac.requireAnyPermission)("salary.receipt.manage", "salary.manage"), receiptUpload.single("file"), (0, _errorHandler.asyncHandler)(async (req, res) => {
+payrollRouter.post("/:month/workers/:workerId/mark-paid", (0, _rbac.requireAnyPermission)("salary.receipt.manage", "salary.manage"), receiptUpload.single("file"), require("../../middleware/uploadPolicy").checkFileContent, (0, _errorHandler.asyncHandler)(async (req, res) => {
   const { month } = monthParamSchema.parse(req.params);
   const input = markWorkerPaidSchema.parse(req.body ?? {});
   const profile = await _WorkerProfile.WorkerProfile.findById(req.params.workerId);

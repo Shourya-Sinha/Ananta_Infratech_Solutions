@@ -67,6 +67,7 @@ async function superAdminUserIds() {
 
 publicRouter.post(
   "/contact",
+  require("../../middleware/rateLimit").contactRateLimit,
   asyncHandler(async (req, res) => {
     const input = contactSchema.parse(req.body);
     const adminIds = await superAdminUserIds();

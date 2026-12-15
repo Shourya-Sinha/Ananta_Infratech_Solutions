@@ -4,6 +4,7 @@ import { colors, spacing } from "@/theme";
 import { SmallLogo } from "@/components/BrandLogo";
 import { openWebsite } from "@/components/WebsiteButton";
 import { PressScale } from "@/components/interactive";
+import { AppVersion } from "@/components/AppVersion";
 
 /**
  * Company credit line shown at the bottom of key screens (salary,
@@ -25,6 +26,7 @@ export function BrandFooter({ dark = false, style, showMark = true }) {
         <Text style={styles.webText}>Visit our website</Text>
         <Ionicons name="open-outline" size={10} color={colors.teal} />
       </PressScale>
+      <AppVersion dark={dark} />
     </View>
   );
 }

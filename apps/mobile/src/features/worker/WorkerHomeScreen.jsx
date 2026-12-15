@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { AppVersion } from "@/components/AppVersion";
 import { View, Text, ScrollView, StyleSheet, RefreshControl } from "react-native";
 import Animated, { FadeInDown, useSharedValue, useAnimatedStyle, withRepeat, withTiming } from "react-native-reanimated";
 import { useEffect } from "react";
@@ -169,6 +170,7 @@ export function WorkerHomeScreen() {
 
       <Text style={styles.footnote}>Attendance is marked by your Manager/Admin only. Salary updates live as attendance, advance and kharchi are posted.</Text>
       <View style={{ height: spacing.xl }} />
+      <AppVersion />
     </ScrollView>
   );
 }
