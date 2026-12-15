@@ -60,6 +60,7 @@ export function RegisterScreen({ navigation }) {
   const [devOtpHint, setDevOtpHint] = useState(null);
   const [focused, setFocused] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const registerStart = useRegisterStart();
   const verifyOtp = useVerifyRegistrationOtp();
@@ -171,16 +172,27 @@ export function RegisterScreen({ navigation }) {
                     onFocus={() => setFocused("Password")}
                     onBlur={() => setFocused(null)}
                   />
-                  <Pressable onPress={() => setShowPassword((v) => !v)} accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={8}>
+                  <Pressable onPress={() => setShowPassword((v) => !v)} accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={12} style={styles.eyeBtn}>
                     <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={19} color={colors.graphite500} />
                   </Pressable>
                 </View>
-                {field("Confirm password", "shield-checkmark-outline", {
-                  placeholder: "••••••••",
-                  secureTextEntry: true,
-                  value: form.confirmPassword,
-                  onChangeText: (v) => setForm({ ...form, confirmPassword: v }),
-                })}
+                <Text style={styles.label}>Confirm password</Text>
+                <View style={[styles.inputWrap, focused === "Confirm password" && styles.inputWrapFocused]}>
+                  <Ionicons name="shield-checkmark-outline" size={18} color={focused === "Confirm password" ? colors.amber600 : colors.graphite300} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="••••••••"
+                    placeholderTextColor={colors.graphite300}
+                    secureTextEntry={!showConfirmPassword}
+                    value={form.confirmPassword}
+                    onChangeText={(v) => setForm({ ...form, confirmPassword: v })}
+                    onFocus={() => setFocused("Confirm password")}
+                    onBlur={() => setFocused(null)}
+                  />
+                  <Pressable onPress={() => setShowConfirmPassword((v) => !v)} accessibilityRole="button" accessibilityLabel={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} hitSlop={12} style={styles.eyeBtn}>
+                    <Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.graphite500} />
+                  </Pressable>
+                </View>
 
                 <View style={{ marginTop: spacing.lg }}>
                   <Button
@@ -236,6 +248,13 @@ export function RegisterScreen({ navigation }) {
             <Pressable onPress={() => navigation.goBack()} style={{ alignItems: "center", marginTop: spacing.sm }}>
               <Text style={styles.loginLink}>Already registered? <Text style={{ color: colors.gold, fontWeight: "700" }}>Sign in →</Text></Text>
             </Pressable>
+            <Pressable
+              onPress={() => navigation.navigate("ContactAdmin", { context: "Trouble registering a new worker account" })}
+              style={{ alignItems: "center", marginTop: spacing.sm }}
+              accessibilityRole="button"
+            >
+              <Text style={styles.loginLink}>Problem with registration? <Text style={{ color: colors.gold, fontWeight: "700" }}>Message Super Admin →</Text></Text>
+            </Pressable>
             <BrandFooter dark showMark={false} />
           </Animated.View>
         </ScrollView>
@@ -263,6 +282,7 @@ const styles = StyleSheet.create({
   inputWrap: { flexDirection: "row", alignItems: "center", gap: 9, borderWidth: 1.5, borderColor: colors.steel200, borderRadius: radius.md, paddingHorizontal: spacing.md, backgroundColor: colors.surface },
   inputWrapFocused: { borderColor: colors.amber, backgroundColor: colors.amber50 },
   input: { flex: 1, paddingVertical: 11, fontSize: 15, color: colors.graphite900 },
+  eyeBtn: { padding: 6 },
   otpIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.teal50, alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: spacing.sm },
   otpTitle: { fontSize: 16, fontWeight: "800", color: colors.graphite900, textAlign: "center" },
   otpSub: { fontSize: 12, color: colors.graphite500, textAlign: "center", marginTop: 3, marginBottom: spacing.md },

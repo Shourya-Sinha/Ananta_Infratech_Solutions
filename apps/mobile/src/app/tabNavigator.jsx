@@ -7,6 +7,7 @@ import Animated, { useSharedValue, useAnimatedStyle, withSpring } from "react-na
 import { useEffect } from "react";
 import * as Haptics from "@/lib/haptics";
 import { colors, spacing, radius, shadow } from "@/theme";
+import { useAccent } from "@/stores/prefsStore";
 
 export const Tab = createBottomTabNavigator();
 export const Stack = createNativeStackNavigator();
@@ -42,12 +43,16 @@ const ICONS = {
   Finance: ["stats-chart", "stats-chart-outline"],
   Services: ["grid", "grid-outline"],
   More: ["ellipsis-horizontal-circle", "ellipsis-horizontal-circle-outline"],
-  Profile: ["person-circle", "person-circle-outline"]
+  Profile: ["person-circle", "person-circle-outline"],
+  Wages: ["pricetags", "pricetags-outline"],
+  Company: ["business", "business-outline"],
+  Settings: ["settings", "settings-outline"]
 };
 
 /** Floating tab bar with a springy active pill. */
 export function AppTabBar({ state, descriptors, navigation }) {
   const insets = useSafeAreaInsets();
+  const accent = useAccent();
   return (
     <View style={[styles.barWrap, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       <View style={styles.bar}>
@@ -66,6 +71,7 @@ export function AppTabBar({ state, descriptors, navigation }) {
                 const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
                 if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
               }}
+              accent={accent.main}
               onLongPress={() => navigation.emit({ type: "tabLongPress", target: route.key })}
             />
           );
@@ -75,7 +81,7 @@ export function AppTabBar({ state, descriptors, navigation }) {
   );
 }
 
-function TabButton({ focused, label, icon, onPress, onLongPress }) {
+function TabButton({ focused, label, icon, onPress, onLongPress, accent }) {
   const scale = useSharedValue(focused ? 1 : 0.85);
   useEffect(() => {
     scale.value = withSpring(focused ? 1 : 0.85, { damping: 14, stiffness: 220 });
@@ -85,7 +91,7 @@ function TabButton({ focused, label, icon, onPress, onLongPress }) {
   return (
     <Pressable onPress={onPress} onLongPress={onLongPress} style={styles.tab} accessibilityRole="button" accessibilityLabel={label}>
       <View style={styles.iconWrap}>
-        <Animated.View style={[styles.pill, pillStyle]} />
+        <Animated.View style={[styles.pill, pillStyle, { backgroundColor: accent }]} />
         <Animated.View style={iconStyle}>
           <Ionicons name={icon} size={21} color={focused ? colors.white : colors.graphite300} />
         </Animated.View>

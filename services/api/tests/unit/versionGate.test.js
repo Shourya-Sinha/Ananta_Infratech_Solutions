@@ -3,8 +3,9 @@
 /*
  * Total version control: official clients (mobile / admin-web) must run
  * EXACTLY the server release version; anything else gets 426 FORCE_UPDATE
- * so the client can show its strict update popup. Unlabelled API traffic
- * (scripts/tests) is not blocked.
+ * so the client can show its strict update popup. Unidentified traffic
+ * (no x-client header, e.g. builds from before version headers existed)
+ * is blocked as well.
  */
 const { versionGate } = require("../../src/middleware/versionGate");
 const { RELEASE_VERSION } = require("../../src/config/version");
@@ -52,9 +53,27 @@ describe("versionGate (strict exact-match)", () => {
     expect(res.statusCode).toBe(426);
   });
 
-  test("requests without an x-client header are not blocked (scripts/tests)", () => {
-    const { nextCalled } = run({});
-    expect(nextCalled).toBe(true);
+  test("requests without an x-client header are BLOCKED (pre-version builds cannot connect)", () => {
+    const { res, nextCalled } = run({});
+    expect(nextCalled).toBe(false);
+    expect(res.statusCode).toBe(426);
+    expect(res.body.error.code).toBe("FORCE_UPDATE");
+    expect(res.body.error.details.requiredVersion).toBe(RELEASE_VERSION);
+  });
+
+  test("an unknown x-client value is blocked", () => {
+    const { nextCalled } = run({ client: "some-other-app", version: RELEASE_VERSION });
+    expect(nextCalled).toBe(false);
+  });
+
+  test("/status and /version stay reachable without headers (public health + version contract)", () => {
+    expect(run({ path: "/status" }).nextCalled).toBe(true);
+    expect(run({ path: "/version" }).nextCalled).toBe(true);
+  });
+
+  test("a matching release version with a malformed header is blocked", () => {
+    const { nextCalled } = run({ client: "mobile", version: "latest" });
+    expect(nextCalled).toBe(false);
   });
 
   test("/system/version is always reachable so blocked clients can learn the required version", () => {

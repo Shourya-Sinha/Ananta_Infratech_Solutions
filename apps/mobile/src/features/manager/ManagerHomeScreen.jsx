@@ -1,4 +1,5 @@
 import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
+import { AppVersion } from "@/components/AppVersion";
 import { useState, useMemo } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenHeader, Card } from "@/components/ui";
@@ -77,6 +78,7 @@ export function ManagerHomeScreen() {
         <ActionButton label="Leave approvals" onPress={() => navigation.navigate("More", { screen: "Leave" })} />
         <ActionButton label="Announcements" onPress={() => navigation.navigate("More", { screen: "Announcements" })} />
       </View>
+      <AppVersion />
     </ScrollView>);
 
 }

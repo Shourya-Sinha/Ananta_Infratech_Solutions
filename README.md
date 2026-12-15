@@ -535,7 +535,7 @@ Display rounding previously hid paise: the Payroll rate header showed **₹94/hr
 
 ## Total version control (latest)
 
-API, Admin Web and Mobile are locked to **one release version** (`RELEASE_VERSION` in `packages/constants/src/version.js`, currently **1.1.0**; `npm run version:check` — part of `npm run verify` — fails if `app.json`/package versions drift). Every official client sends `x-client` + `x-app-version` on every API request (and socket handshake). On any mismatch the API rejects with **HTTP 426 `FORCE_UPDATE`** (public `GET /api/v1/system/version` stays reachable so old clients can learn the required version). Clients respond with a **strict, non-dismissible popup**: mobile shows "Update required → Update the app" (store link from `MOBILE_UPDATE_URL`), Admin Web shows "Admin panel update required → Refresh now" (hard reload to the new bundle). Admin also checks on load/focus and on every response's `x-release-version` header, mobile checks on start/foreground — so a deploy instantly locks outdated tabs/apps until they match. **Release process:** bump the versions together → deploy API + Admin Web → publish the mobile build.
+API, Admin Web and Mobile are locked to **one release version** (`RELEASE_VERSION` in `packages/constants/src/version.js`, currently **1.2.0**; `npm run version:check` — part of `npm run verify` — fails if `app.json`/package versions drift). Every official client sends `x-client` + `x-app-version` on every API request (and socket handshake). On any mismatch the API rejects with **HTTP 426 `FORCE_UPDATE`** (public `GET /api/v1/system/version` stays reachable so old clients can learn the required version). Clients respond with a **strict, non-dismissible popup**: mobile shows "Update required → Update the app" (store link from `MOBILE_UPDATE_URL`), Admin Web shows "Admin panel update required → Refresh now" (hard reload to the new bundle). Admin also checks on load/focus and on every response's `x-release-version` header, mobile checks on start/foreground — so a deploy instantly locks outdated tabs/apps until they match. **Release process:** bump the versions together → deploy API + Admin Web → publish the mobile build.
 
 > **Historical note (pre-migration):** the old Expo build once crashed with `_ExpoFontLoader...getLoadedFonts is not a function` due to an expo-font version mismatch. That entire class of issue is gone with the pure React Native migration — icons now come from `react-native-vector-icons` with the font bundled in the native project. If Metro ever serves a stale bundle, restart it with `npx react-native start --reset-cache` from `apps/mobile`.
 
@@ -603,10 +603,111 @@ LOGO.png will make the launcher icon sharper.
 
 **Release/version bump:** bump `@ananta/constants` + the package versions
 as usual (`npm run version:check`), plus `versionName`/`versionCode` in
-`apps/mobile/android/app/build.gradle` (currently 1.1.0 / 10100).
+`apps/mobile/android/app/build.gradle` (currently 1.2.0 / 10200).
 
 ## Mobile errors & toasts (latest)
 
 **Exact server errors, always.** The API already sent precise reasons (e.g. a 422's per-field validation messages), but axios failures bypassed the app's success-path parsing, so users saw the generic "Request failed with status code 422". `unwrap()` in `apps/mobile/src/lib/apiClient.js` now normalizes every failure via `normalizeApiError()`: validation errors expand per field ("Mobile number: Enter a valid Indian mobile number · Password: must contain a number…"), other errors keep the server's own message (already-registered, wrong OTP…), and connectivity failures say so plainly. The normalized error carries `code`/`status`/`fieldErrors` for programmatic handling.
 
 **Custom toasts, not system alerts.** A branded toast system (`apps/mobile/src/components/Toast.jsx`, zustand store + `ToastHost` mounted at the app root) replaces `Alert.alert` for all success/error/warning/info messages app-wide (registration, OTP, attendance, advances, kharchi, salary rate, documents, announcements, leave, push foreground notifications…): slides in at the top, colour-coded icon (teal success, red error, amber warning, blue info), auto-dismisses, and every toast has a **close (×) button**. Use `toast.success/error/warning/info(title, message)` anywhere. Only genuinely interactive choices (Delete announcement?, Take Photo vs Library) still use `Alert`, because a toast cannot ask a question.
+
+## Welcome, guest mode & company features (latest)
+
+The mobile app no longer opens straight on Login. A signed-out user lands on a **Welcome** screen, then can explore the app as a guest before signing in.
+
+**Signed-out flow (`apps/mobile/src/app/AuthNavigator.jsx`)**
+- **Welcome** (first screen): animated company logo, highlights, "Get started", "Sign in", "Register".
+- **Guest tabs** (`GuestTabs.jsx`): **Home** (live Super Admin notice, company stats, locked features, how it works) · **Wages** (daily wage rates for each trade, with indicative hourly and monthly figures to the paisa) · **Company** (hub, Our history, Company profile) · **Settings**.
+- Account features (attendance, salary, advances, documents, notices, inbox) are shown as locked and open **Login** when tapped.
+- **Message Super Admin** (`ContactAdminScreen.jsx`) works without signing in. The Login and Register screens link to it on errors and pass the error text along, so the admin sees what went wrong.
+- Every guest screen has a **Home** button; the website button is on every guest screen.
+
+**Settings (`features/guest/SettingsScreen.jsx`)**
+- Accent colour (Amber, Teal, Sky, Violet), saved on the phone (`stores/prefsStore.js`). It colours the tab bar pill, accent buttons and highlights.
+- Also available to signed-in Managers and Workers under More / Services.
+
+**Backend (`services/api/src/modules/public/`)** — no login required
+- `GET /api/v1/public/work-types`: active trades with the indicative daily wage.
+- `GET /api/v1/public/announcements`: Super Admin notices for everyone (audience ALL).
+- `POST /api/v1/public/contact`: guest message. Creates an inbox notification and a push for every active Super Admin.
+
+**Broadcasts**: publishing an announcement now also sends a notification and push to every active user in its audience (`company.routes.js → broadcastAnnouncement`). This is best-effort and never blocks the publish.
+
+**Company content** is in `apps/mobile/src/content/companyInfo.js` (facts taken from the company website). Edit that file, not the screens.
+
+**Strict version control (verified):** every `/api/v1` request must come from an official client (`x-client: mobile` or `admin-web`) on exactly the server release version. Anything else, including builds from before the version headers existed (which send no header), gets **HTTP 426 `FORCE_UPDATE`**, and the app shows the non-dismissible update screen. Only `/system/version`, `/status`, `/health` and the docs stay reachable. Set `MOBILE_UPDATE_URL` on the server to the APK/store link; if it is empty, the update screen tells the user to get the latest app from their admin instead of opening a random store page.
+
+**Release 1.2.0**: this change bumps the whole release train (API, Admin, Mobile) to 1.2.0 / Android versionCode 10200. Older app builds get the strict "update required" popup, as with every release.
+
+Verified: API unit tests (incl. contact-form validation), mobile ESLint, Android Metro production bundle, `npm run version:check`.
+
+**Not included yet:** an in-app font-size slider (the phone's own font size already applies), dark mode, and a live (rather than static) company history. Let us know if you want any of these.
+
+## Security review (latest)
+
+**Fixed in this release**
+
+| Area | Risk found | Fix |
+|---|---|---|
+| Rate limits behind tunnel/proxy | Every request looked like it came from one address, so one attacker could lock out all logins. | `TRUST_PROXY` setting (set `1` behind Cloudflare tunnel / nginx). |
+| Public contact form | Could be used to flood Super Admin inboxes and push notifications. | 5 messages per 15 min per IP. |
+| File uploads (worker documents, salary receipts) | Only the client-claimed type was checked, so HTML or scripts could be stored as a "document". | Allow-list (JPG, PNG, WEBP, HEIC, PDF) and real magic-byte check. |
+| CORS | Wildcard origin also allowed credentials. | Credentials only when an explicit origin list is set (the admin panel uses bearer tokens, not cookies). |
+| API documentation | Full endpoint list (Swagger) published in production. | Disabled in production unless `ENABLE_API_DOCS=true`. |
+| Android release build | Cleartext HTTP allowed in release builds (man-in-the-middle on Wi-Fi). | Removed from main manifest. Debug builds keep it for local development. |
+| Old / unidentified clients | Pre-version builds could still connect. | Blocked with 426 (see version control section). |
+| Dependencies | 81 known advisories (5 critical, 23 high). | Semver-safe fixes applied: 67 remaining (2 critical, 16 high). |
+
+**Already sound (checked):** tokens stored in device Keychain/Keystore; Android backups disabled; logs redact authorization headers and passwords; error responses don't leak stack traces; request bodies are validated with schemas before use; socket connections require a valid token; login and OTP endpoints are rate-limited; documents are stored on external storage, not served by the API.
+
+**Still open (needs a planned change, not a quick patch)**
+- **Mongoose 8 → 9 and MongoDB driver** (critical advisories: a filter-sanitising bypass and an SRV redirect issue). The only fix is a major upgrade. It needs the database integration tests, which can't run in this sandbox, so it must be done on a machine with MongoDB.
+- **zod 3 → 4** (high): major upgrade that changes validation schemas across the app.
+- **React Native Firebase 20.x, @react-navigation 6 → 7, socket.io/ws** (high): major upgrades, with the same testing need.
+
+**Suggested extra layers (not built yet, need your approval)**
+- App lock with device PIN or fingerprint before showing salary and wallet screens.
+- Blocking screenshots and screen recording on salary screens (a small native Android change).
+- Root/tampered-device detection, and certificate pinning to the production API.
+- Setting `TRUST_PROXY=1` and `MOBILE_UPDATE_URL` on the server.
+
+## Device security layers (mobile, latest)
+
+Three extra layers protect salary and finance data on the phone. They work on the
+current localhost + cloudflared tunnel setup, with no production host required.
+
+**1. App lock (PIN or fingerprint)**
+- Salary (worker wallet tab) and Site Finance (manager and admin finance) ask for a
+  4-digit PIN the first time, then unlock with PIN or fingerprint.
+- The PIN is stored in the device keychain (`react-native-keychain`), never in plain text.
+- 5 wrong PINs lock PIN entry for 60 seconds. The lockout survives an app restart.
+- The screen re-locks when the app goes to the background and after 5 idle minutes.
+- Set, change, or remove the PIN and fingerprint under **Settings → App lock**. Turning
+  on fingerprint and changing the PIN ask for the current PIN first.
+- Sign-out clears the PIN and fingerprint setting. This is how a forgotten PIN is reset.
+- Code: `apps/mobile/src/security/` (`appLock.js`, `lockStore.js`, `SensitiveGate.jsx`,
+  `AppLockWatcher.jsx`, `PinPad.jsx`) and `apps/mobile/src/features/security/`.
+
+**2. Screenshot and screen-recording blocking**
+- Salary and finance screens turn on `react-native-screenshot-prevent` while they are
+  visible (Android FLAG_SECURE). They turn it off when the user leaves the screen.
+
+**3. Root / tamper detection and certificate pinning**
+- Root, hooking, debugger, and mock-location checks use `jail-monkey`. They run in
+  **release builds only**, so Metro development is not blocked.
+- A device that fails the check sees "Salary is not available on this device" in place
+  of salary and finance data. The API still enforces server-side access rules.
+- Certificate pinning: `apps/mobile/android/app/src/main/java/com/anantainfratech/mobile/CertificatePinning.kt`
+  pins the Cloudflare CA intermediate for `*.trycloudflare.com` through OkHttp (the
+  networking layer React Native uses). Pinning the CA, not the leaf certificate, means
+  a new tunnel URL keeps working.
+- **Pinning is OFF.** `ENABLED = false` and the pin list is empty, so the app cannot be
+  locked out of the API. To turn it on:
+  1. Get the CA intermediate pin from the live tunnel with the `openssl` command in the file header.
+  2. Add it, plus a backup pin, to `PINS` and set `ENABLED = true`.
+  3. Test on a real device: the app must still load data through the tunnel.
+  4. When a custom API domain exists, add its pattern to `PINS` the same way.
+
+**Verification status:** ESLint is clean and the Android release bundle builds. The
+Gradle/APK build and on-device checks (PIN flow, FLAG_SECURE, pinning) were not run in
+this sandbox, which has no JDK or Android SDK. Run them on a device before release.

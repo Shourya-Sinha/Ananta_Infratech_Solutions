@@ -16,10 +16,10 @@
  * match), bump the workspace package versions, deploy API + Admin Web,
  * then publish the mobile build. Old clients are blocked until updated.
  */
-const RELEASE_VERSION = "1.1.0";
+const RELEASE_VERSION = "1.2.0";
 
 /** Oldest client release still allowed to talk to this API. */
-const MIN_SUPPORTED_CLIENT_VERSION = "1.1.0";
+const MIN_SUPPORTED_CLIENT_VERSION = "1.2.0";
 
 exports.RELEASE_VERSION = RELEASE_VERSION;
 exports.MIN_SUPPORTED_CLIENT_VERSION = MIN_SUPPORTED_CLIENT_VERSION;

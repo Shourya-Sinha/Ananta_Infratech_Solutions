@@ -43,3 +43,17 @@ const generalApiRateLimit = exports.generalApiRateLimit = (0, _expressRateLimit.
     }
   }
 });
+/** Public "message the Super Admin" form: strict per-IP cap so it cannot be used to flood admins. */
+const contactRateLimit = exports.contactRateLimit = (0, _expressRateLimit.default)({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "You have sent several messages recently. Please try again in a few minutes."
+    }
+  }
+});

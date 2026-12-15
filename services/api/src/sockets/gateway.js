@@ -13,6 +13,7 @@ var _SiteAssignment = require("../db/models/SiteAssignment");
 var _WorkerProfile = require("../db/models/WorkerProfile");
 var _Site = require("../db/models/Site");
 var _version = require("../config/version");
+var _versionGate = require("../middleware/versionGate");
 let io;
 function initSocketGateway(httpServer) {
   io = new _socket.Server(httpServer, {
@@ -32,7 +33,9 @@ function initSocketGateway(httpServer) {
       // declares a client+version in the handshake must match the release.
       const declaredClient = socket.handshake.auth?.client;
       const declaredVersion = socket.handshake.auth?.version;
-      if ((declaredClient === "mobile" || declaredClient === "admin-web") && declaredVersion !== _version.RELEASE_VERSION) {
+      // Unlabelled sockets (no or unknown client) are treated as outdated, the same
+      // as the HTTP version gate: they must declare an official client AND the exact release.
+      if (!_versionGate.OFFICIAL_CLIENTS.has(declaredClient) || declaredVersion !== _version.RELEASE_VERSION) {
         return next(new Error("FORCE_UPDATE: client version does not match the server release. Please update."));
       }
       socket.data.userId = payload.sub;

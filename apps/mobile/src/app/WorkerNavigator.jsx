@@ -1,7 +1,7 @@
 import { Tab, makeStack, AppTabBar, tabScreenOptions } from "./tabNavigator";
 import { WorkerHomeScreen } from "@/features/worker/WorkerHomeScreen";
 import { WorkerAttendanceScreen } from "@/features/worker/WorkerAttendanceScreen";
-import { WorkerSalaryScreen } from "@/features/worker/WorkerSalaryScreen";
+import { GatedWorkerSalaryScreen as WorkerSalaryScreen } from "@/security/gatedScreens";
 import { WorkerDocumentsScreen } from "@/features/worker/WorkerDocumentsScreen";
 import { RequestAdvanceScreen } from "@/features/worker/RequestAdvanceScreen";
 import { RequestKharchiScreen } from "@/features/worker/RequestKharchiScreen";
@@ -11,6 +11,8 @@ import { IdCardScreen } from "@/features/company/IdCardScreen";
 import { NotificationsScreen } from "@/features/shared/NotificationsScreen";
 import { SupportScreen } from "@/features/shared/SupportScreen";
 import { ProfileScreen } from "@/features/shared/ProfileScreen";
+import { SettingsScreen } from "@/features/guest/SettingsScreen";
+import { AppLockSettingsScreen } from "@/features/security/AppLockSettingsScreen";
 
 const HomeStack = makeStack([
   ["WorkerHome", WorkerHomeScreen, "Home"],
@@ -34,7 +36,9 @@ const ServicesStack = makeStack([
   ["Leave", LeaveScreen, "Leave"],
   ["Notifications", NotificationsScreen, "Notifications"],
   ["Support", SupportScreen, "Support"],
-  ["IdCard", IdCardScreen, "My ID Card"]
+  ["IdCard", IdCardScreen, "My ID Card"],
+  ["AppSettings", SettingsScreen, "Settings"],
+  ["AppLock", AppLockSettingsScreen, "App lock"]
 ], "ServicesHome");
 
 /**

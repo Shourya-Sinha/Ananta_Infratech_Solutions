@@ -19,7 +19,8 @@ const upload = (0, _multer.default)({
   storage: _multer.default.memoryStorage(),
   limits: {
     fileSize: 8 * 1024 * 1024
-  }
+  },
+  fileFilter: require("../../middleware/uploadPolicy").fileFilter
 });
 const workersRouter = exports.workersRouter = (0, _express.Router)();
 workersRouter.use(_authenticate.authenticate);
@@ -146,7 +147,7 @@ workersRouter.post("/me", (0, _errorHandler.asyncHandler)(async (req, res) => {
  * Express matches routes in registration order, and "/:id" would otherwise
  * greedily capture "me" as an id before this route is ever reached.
  */
-workersRouter.post("/me/documents", upload.single("file"), (0, _errorHandler.asyncHandler)(async (req, res) => {
+workersRouter.post("/me/documents", upload.single("file"), require("../../middleware/uploadPolicy").checkFileContent, (0, _errorHandler.asyncHandler)(async (req, res) => {
   if (req.auth.role !== "WORKER") {
     throw _AppError.AppError.validation("This endpoint is only for the WORKER role.");
   }
@@ -235,7 +236,7 @@ workersRouter.post("/register", (0, _rbac.requirePermission)("worker.create"), (
 
 // --- Registration Step 4: document upload (admin/manager on behalf of worker) ---
 
-workersRouter.post("/:id/documents", (0, _rbac.requirePermission)("worker.create"), upload.single("file"), (0, _errorHandler.asyncHandler)(async (req, res) => {
+workersRouter.post("/:id/documents", (0, _rbac.requirePermission)("worker.create"), upload.single("file"), require("../../middleware/uploadPolicy").checkFileContent, (0, _errorHandler.asyncHandler)(async (req, res) => {
   if (!req.file) throw _AppError.AppError.validation("No file uploaded.");
   const docType = _zod.z.enum(_sharedTypes.DOCUMENT_TYPE).parse(req.body.type);
   const worker = await _worker.WorkerService.getById(req.params.id);

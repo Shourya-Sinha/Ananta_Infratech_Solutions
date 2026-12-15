@@ -29,6 +29,9 @@ const envSchema = z.object({
 
   PORT: z.coerce.number().default(4000),
 
+  // Reverse-proxy hops in front of the API (1 behind a Cloudflare tunnel / nginx). 0 = direct.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
 
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 chars"),

@@ -1,25 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, Pressable } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import Animated, { FadeInDown, FadeIn, useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from "react-native-reanimated";
+import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
 import { Button } from "@/components/ui";
 import { useLogin } from "./api";
 import { colors, spacing, radius, shadow, gradients, motion } from "@/theme";
 import { BrandFooter } from "@/components/BrandFooter";
 import { GlowSmallLogo } from "@/components/BrandLogo";
+import { GlowBlob } from "@/components/GlowBlob";
 import { WebsiteButton } from "@/components/WebsiteButton";
-
-/** Slowly drifting glow blob behind the login card. */
-function GlowBlob({ style, size, color, drift = 26, duration = 5200, delay = 0 }) {
-  const y = useSharedValue(0);
-  useEffect(() => {
-    y.value = withRepeat(withTiming(1, { duration, delay, easing: Easing.inOut(Easing.ease) }), -1, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const animated = useAnimatedStyle(() => ({ transform: [{ translateY: y.value * drift }, { translateX: y.value * drift * 0.5 }] }));
-  return <Animated.View style={[{ position: "absolute", width: size, height: size, borderRadius: size / 2, backgroundColor: color }, style, animated]} />;
-}
 
 function IconInput({ icon, focused, name, children }) {
   return (
@@ -89,12 +79,20 @@ export function LoginScreen({ navigation }) {
                 onFocus={() => setFocused("password")}
                 onBlur={() => setFocused(null)}
               />
-              <Pressable onPress={() => setShowPassword((v) => !v)} accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={8}>
+              <Pressable onPress={() => setShowPassword((v) => !v)} accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={12} style={styles.eyeBtn}>
                 <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={19} color={colors.graphite500} />
               </Pressable>
             </IconInput>
 
             {login.isError && <Text style={styles.error}>{login.error.message || "Login failed."}</Text>}
+            {login.isError && (
+              <Pressable
+                onPress={() => navigation.navigate("ContactAdmin", { context: `Sign-in failed: ${login.error.message || "unknown error"}` })}
+                accessibilityRole="button"
+              >
+                <Text style={styles.resendLink}>Can't sign in? Message Super Admin →</Text>
+              </Pressable>
+            )}
             {isPhoneNotVerified && (
               <Pressable onPress={() => navigation.navigate("Register")}>
                 <Text style={styles.resendLink}>Finish verifying your number →</Text>
@@ -149,6 +147,7 @@ const styles = StyleSheet.create({
   },
   inputWrapFocused: { borderColor: colors.amber, backgroundColor: colors.amber50 },
   input: { flex: 1, paddingVertical: 12, fontSize: 15, color: colors.graphite900 },
+  eyeBtn: { padding: 6 },
   error: { color: colors.rust, fontSize: 13, marginTop: spacing.sm },
   resendLink: { color: colors.amber600, fontSize: 13, fontWeight: "600", marginTop: 2 },
   registerRow: { marginTop: spacing.lg, alignItems: "center" },

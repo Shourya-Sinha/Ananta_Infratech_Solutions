@@ -1,3 +1,4 @@
+import { useAccent } from "@/stores/prefsStore";
 import { Pressable, Text, StyleSheet, ActivityIndicator } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import * as Haptics from "@/lib/haptics";
@@ -12,11 +13,12 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import { useEffect } from "react";
-import { colors, radius, spacing, shadow, motion, gradients } from "@/theme";
+import { colors, radius, spacing, shadow, motion } from "@/theme";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function Button({ title, onPress, variant = "primary", disabled, loading }) {
+  const accent = useAccent();
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
@@ -52,7 +54,7 @@ export function Button({ title, onPress, variant = "primary", disabled, loading 
         disabled={disabled || loading}
         style={[animatedStyle, { opacity: disabled ? 0.5 : 1 }]}
       >
-        <LinearGradient colors={gradients.amber} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.button}>
+        <LinearGradient colors={[accent.bright, accent.main]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.button}>
           {content}
         </LinearGradient>
       </AnimatedPressable>
