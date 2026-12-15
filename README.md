@@ -635,6 +635,8 @@ The mobile app no longer opens straight on Login. A signed-out user lands on a *
 
 **Company content** is in `apps/mobile/src/content/companyInfo.js` (facts taken from the company website). Edit that file, not the screens.
 
+**Strict version control (verified):** every `/api/v1` request must come from an official client (`x-client: mobile` or `admin-web`) on exactly the server release version. Anything else, including builds from before the version headers existed (which send no header), gets **HTTP 426 `FORCE_UPDATE`**, and the app shows the non-dismissible update screen. Only `/system/version`, `/status`, `/health` and the docs stay reachable. Set `MOBILE_UPDATE_URL` on the server to the APK/store link; if it is empty, the update screen tells the user to get the latest app from their admin instead of opening a random store page.
+
 **Release 1.2.0**: this change bumps the whole release train (API, Admin, Mobile) to 1.2.0 / Android versionCode 10200. Older app builds get the strict "update required" popup, as with every release.
 
 Verified: API unit tests (incl. contact-form validation), mobile ESLint, Android Metro production bundle, `npm run version:check`.

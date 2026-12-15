@@ -17,9 +17,10 @@ export function ForceUpdateModal() {
   const insets = useSafeAreaInsets();
   if (!required) return null;
 
+  // Only open a link the server configured (MOBILE_UPDATE_URL). Never guess a store page.
+  const updateUrl = required.updateUrl || null;
   const openUpdate = () => {
-    const url = required.updateUrl || "https://play.google.com/store";
-    Linking.openURL(url).catch(() => {});
+    if (updateUrl) Linking.openURL(updateUrl).catch(() => {});
   };
 
   return (
@@ -47,10 +48,14 @@ export function ForceUpdateModal() {
           </View>
         </View>
 
-        <Pressable onPress={openUpdate} style={({ pressed }) => [styles.button, pressed && { opacity: 0.85 }]} accessibilityLabel="Update the app now">
-          <Ionicons name="download-outline" size={18} color={colors.navy} />
-          <Text style={styles.buttonText}>Update the app</Text>
-        </Pressable>
+        {updateUrl ? (
+          <Pressable onPress={openUpdate} style={({ pressed }) => [styles.button, pressed && { opacity: 0.85 }]} accessibilityLabel="Update the app now">
+            <Ionicons name="download-outline" size={18} color={colors.navy} />
+            <Text style={styles.buttonText}>Update the app</Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.note}>Get the latest Ananta Infratech app from your Super Admin or manager, then install it.</Text>
+        )}
         <Text style={styles.note}>This update is mandatory — the app cannot be used until it is updated to the matching version.</Text>
       </View>
     </Modal>
