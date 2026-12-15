@@ -1,3 +1,5 @@
+import { clearAppLock } from "@/security/appLock";
+import { useLockStore } from "@/security/lockStore";
 import { useMutation } from "@tanstack/react-query";
 import { api, unwrap } from "@/lib/apiClient";
 import { useAuthStore } from "@/stores/authStore";
@@ -45,6 +47,9 @@ export function useLogout() {
   const clear = useAuthStore((s) => s.clear);
   return useMutation({
     mutationFn: async () => {
+      // Sign-out also removes the app-lock PIN and fingerprint setting.
+      await clearAppLock();
+      useLockStore.getState().lock();
       const deviceId = await SecureTokenStore.getOrCreateDeviceId();
       // Best-effort push-token cleanup; logout should still proceed even if
       // this call fails (e.g. already offline).

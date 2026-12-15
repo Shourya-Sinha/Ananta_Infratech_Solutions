@@ -670,3 +670,44 @@ Verified: API unit tests (incl. contact-form validation), mobile ESLint, Android
 - Blocking screenshots and screen recording on salary screens (a small native Android change).
 - Root/tampered-device detection, and certificate pinning to the production API.
 - Setting `TRUST_PROXY=1` and `MOBILE_UPDATE_URL` on the server.
+
+## Device security layers (mobile, latest)
+
+Three extra layers protect salary and finance data on the phone. They work on the
+current localhost + cloudflared tunnel setup, with no production host required.
+
+**1. App lock (PIN or fingerprint)**
+- Salary (worker wallet tab) and Site Finance (manager and admin finance) ask for a
+  4-digit PIN the first time, then unlock with PIN or fingerprint.
+- The PIN is stored in the device keychain (`react-native-keychain`), never in plain text.
+- 5 wrong PINs lock PIN entry for 60 seconds. The lockout survives an app restart.
+- The screen re-locks when the app goes to the background and after 5 idle minutes.
+- Set, change, or remove the PIN and fingerprint under **Settings → App lock**. Turning
+  on fingerprint and changing the PIN ask for the current PIN first.
+- Sign-out clears the PIN and fingerprint setting. This is how a forgotten PIN is reset.
+- Code: `apps/mobile/src/security/` (`appLock.js`, `lockStore.js`, `SensitiveGate.jsx`,
+  `AppLockWatcher.jsx`, `PinPad.jsx`) and `apps/mobile/src/features/security/`.
+
+**2. Screenshot and screen-recording blocking**
+- Salary and finance screens turn on `react-native-screenshot-prevent` while they are
+  visible (Android FLAG_SECURE). They turn it off when the user leaves the screen.
+
+**3. Root / tamper detection and certificate pinning**
+- Root, hooking, debugger, and mock-location checks use `jail-monkey`. They run in
+  **release builds only**, so Metro development is not blocked.
+- A device that fails the check sees "Salary is not available on this device" in place
+  of salary and finance data. The API still enforces server-side access rules.
+- Certificate pinning: `apps/mobile/android/app/src/main/java/com/anantainfratech/mobile/CertificatePinning.kt`
+  pins the Cloudflare CA intermediate for `*.trycloudflare.com` through OkHttp (the
+  networking layer React Native uses). Pinning the CA, not the leaf certificate, means
+  a new tunnel URL keeps working.
+- **Pinning is OFF.** `ENABLED = false` and the pin list is empty, so the app cannot be
+  locked out of the API. To turn it on:
+  1. Get the CA intermediate pin from the live tunnel with the `openssl` command in the file header.
+  2. Add it, plus a backup pin, to `PINS` and set `ENABLED = true`.
+  3. Test on a real device: the app must still load data through the tunnel.
+  4. When a custom API domain exists, add its pattern to `PINS` the same way.
+
+**Verification status:** ESLint is clean and the Android release bundle builds. The
+Gradle/APK build and on-device checks (PIN flow, FLAG_SECURE, pinning) were not run in
+this sandbox, which has no JDK or Android SDK. Run them on a device before release.
