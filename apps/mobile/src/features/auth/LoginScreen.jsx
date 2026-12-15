@@ -79,7 +79,7 @@ export function LoginScreen({ navigation }) {
                 onFocus={() => setFocused("password")}
                 onBlur={() => setFocused(null)}
               />
-              <Pressable onPress={() => setShowPassword((v) => !v)} accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={8}>
+              <Pressable onPress={() => setShowPassword((v) => !v)} accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={12} style={styles.eyeBtn}>
                 <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={19} color={colors.graphite500} />
               </Pressable>
             </IconInput>
@@ -147,6 +147,7 @@ const styles = StyleSheet.create({
   },
   inputWrapFocused: { borderColor: colors.amber, backgroundColor: colors.amber50 },
   input: { flex: 1, paddingVertical: 12, fontSize: 15, color: colors.graphite900 },
+  eyeBtn: { padding: 6 },
   error: { color: colors.rust, fontSize: 13, marginTop: spacing.sm },
   resendLink: { color: colors.amber600, fontSize: 13, fontWeight: "600", marginTop: 2 },
   registerRow: { marginTop: spacing.lg, alignItems: "center" },
