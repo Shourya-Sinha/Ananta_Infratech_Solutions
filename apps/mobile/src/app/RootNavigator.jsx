@@ -11,6 +11,7 @@ import { OfflineAttendanceQueue } from "@/offline/attendanceQueue";
 import { registerForPushNotifications, subscribeToForegroundMessages } from "@/lib/pushNotifications";
 import { colors } from "@/theme";
 import { usePrefsStore } from "@/stores/prefsStore";
+import { AppLockWatcher } from "@/security/AppLockWatcher";
 
 export function RootNavigator() {
   const { accessToken, user, hydrated, hydrate } = useAuthStore();
@@ -55,6 +56,7 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer>
+      <AppLockWatcher />
       {!accessToken || !user ?
       <AuthNavigator /> :
       (user.baseRole ?? user.role) === "SUPER_ADMIN" ?

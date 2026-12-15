@@ -75,6 +75,15 @@ export function SettingsScreen({ navigation }) {
         </View>
       </Card>
 
+      {signedIn && (
+        <>
+          <SectionTitle>Security</SectionTitle>
+          <Card>
+            <MenuRow icon="lock-closed-outline" tint={colors.amber} label="App lock" sub="PIN or fingerprint for salary and finance" onPress={() => navigation.navigate("AppLock")} />
+          </Card>
+        </>
+      )}
+
       <SectionTitle>Help & about</SectionTitle>
       <Card>
         <MenuRow icon="chatbubble-ellipses-outline" tint={colors.violet} label="Message Super Admin" sub="Login, registration or pay questions" onPress={() => navigation.navigate("ContactAdmin", {})} />

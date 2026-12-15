@@ -6,13 +6,14 @@ import { AddWorkerScreen } from "@/features/manager/AddWorkerScreen";
 import { SubmitAdvanceScreen } from "@/features/manager/SubmitAdvanceScreen";
 import { SubmitKharchiScreen } from "@/features/manager/SubmitKharchiScreen";
 import { SetSalaryRateScreen } from "@/features/manager/SetSalaryRateScreen";
-import { SiteFinanceScreen } from "@/features/manager/SiteFinanceScreen";
+import { GatedSiteFinanceScreen as SiteFinanceScreen } from "@/security/gatedScreens";
 import { AnnouncementsScreen } from "@/features/company/AnnouncementsScreen";
 import { LeaveScreen } from "@/features/company/LeaveScreen";
 import { NotificationsScreen } from "@/features/shared/NotificationsScreen";
 import { SupportScreen } from "@/features/shared/SupportScreen";
 import { ProfileScreen } from "@/features/shared/ProfileScreen";
 import { SettingsScreen } from "@/features/guest/SettingsScreen";
+import { AppLockSettingsScreen } from "@/features/security/AppLockSettingsScreen";
 
 export const managerHomeStackScreens = [
   ["ManagerHome", ManagerHomeScreen, "Home"],
@@ -38,7 +39,8 @@ export const managerMoreStackScreens = [
   ["Announcements", AnnouncementsScreen, "Announcements"],
   ["Notifications", NotificationsScreen, "Notifications"],
   ["Support", SupportScreen, "Support"],
-  ["AppSettings", SettingsScreen, "Settings"]
+  ["AppSettings", SettingsScreen, "Settings"],
+  ["AppLock", AppLockSettingsScreen, "App lock"]
 ];
 
 const HomeStack = makeStack(managerHomeStackScreens, "ManagerHome");
