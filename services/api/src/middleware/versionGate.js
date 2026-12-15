@@ -5,7 +5,7 @@
  *
  * Clients identify themselves on every request:
  *   x-client: mobile | admin-web
- *   x-app-version: 1.1.0
+ *   x-app-version: 1.2.0
  * Total version control = EXACT match with the server RELEASE_VERSION.
  * An old (or newer, or unidentified-version) official client is rejected
  * with 426 Upgrade Required + code FORCE_UPDATE, and the client apps turn

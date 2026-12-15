@@ -12,6 +12,7 @@ import { LeaveScreen } from "@/features/company/LeaveScreen";
 import { NotificationsScreen } from "@/features/shared/NotificationsScreen";
 import { SupportScreen } from "@/features/shared/SupportScreen";
 import { ProfileScreen } from "@/features/shared/ProfileScreen";
+import { SettingsScreen } from "@/features/guest/SettingsScreen";
 
 export const managerHomeStackScreens = [
   ["ManagerHome", ManagerHomeScreen, "Home"],
@@ -36,7 +37,8 @@ export const managerMoreStackScreens = [
   ["Leave", LeaveScreen, "Leave Requests"],
   ["Announcements", AnnouncementsScreen, "Announcements"],
   ["Notifications", NotificationsScreen, "Notifications"],
-  ["Support", SupportScreen, "Support"]
+  ["Support", SupportScreen, "Support"],
+  ["AppSettings", SettingsScreen, "Settings"]
 ];
 
 const HomeStack = makeStack(managerHomeStackScreens, "ManagerHome");

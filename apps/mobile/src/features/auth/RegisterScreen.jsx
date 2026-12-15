@@ -236,6 +236,13 @@ export function RegisterScreen({ navigation }) {
             <Pressable onPress={() => navigation.goBack()} style={{ alignItems: "center", marginTop: spacing.sm }}>
               <Text style={styles.loginLink}>Already registered? <Text style={{ color: colors.gold, fontWeight: "700" }}>Sign in →</Text></Text>
             </Pressable>
+            <Pressable
+              onPress={() => navigation.navigate("ContactAdmin", { context: "Trouble registering a new worker account" })}
+              style={{ alignItems: "center", marginTop: spacing.sm }}
+              accessibilityRole="button"
+            >
+              <Text style={styles.loginLink}>Problem with registration? <Text style={{ color: colors.gold, fontWeight: "700" }}>Message Super Admin →</Text></Text>
+            </Pressable>
             <BrandFooter dark showMark={false} />
           </Animated.View>
         </ScrollView>

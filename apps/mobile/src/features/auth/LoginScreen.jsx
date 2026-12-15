@@ -1,25 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, Pressable } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import Animated, { FadeInDown, FadeIn, useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from "react-native-reanimated";
+import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
 import { Button } from "@/components/ui";
 import { useLogin } from "./api";
 import { colors, spacing, radius, shadow, gradients, motion } from "@/theme";
 import { BrandFooter } from "@/components/BrandFooter";
 import { GlowSmallLogo } from "@/components/BrandLogo";
+import { GlowBlob } from "@/components/GlowBlob";
 import { WebsiteButton } from "@/components/WebsiteButton";
-
-/** Slowly drifting glow blob behind the login card. */
-function GlowBlob({ style, size, color, drift = 26, duration = 5200, delay = 0 }) {
-  const y = useSharedValue(0);
-  useEffect(() => {
-    y.value = withRepeat(withTiming(1, { duration, delay, easing: Easing.inOut(Easing.ease) }), -1, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const animated = useAnimatedStyle(() => ({ transform: [{ translateY: y.value * drift }, { translateX: y.value * drift * 0.5 }] }));
-  return <Animated.View style={[{ position: "absolute", width: size, height: size, borderRadius: size / 2, backgroundColor: color }, style, animated]} />;
-}
 
 function IconInput({ icon, focused, name, children }) {
   return (
@@ -95,6 +85,14 @@ export function LoginScreen({ navigation }) {
             </IconInput>
 
             {login.isError && <Text style={styles.error}>{login.error.message || "Login failed."}</Text>}
+            {login.isError && (
+              <Pressable
+                onPress={() => navigation.navigate("ContactAdmin", { context: `Sign-in failed: ${login.error.message || "unknown error"}` })}
+                accessibilityRole="button"
+              >
+                <Text style={styles.resendLink}>Can't sign in? Message Super Admin →</Text>
+              </Pressable>
+            )}
             {isPhoneNotVerified && (
               <Pressable onPress={() => navigation.navigate("Register")}>
                 <Text style={styles.resendLink}>Finish verifying your number →</Text>

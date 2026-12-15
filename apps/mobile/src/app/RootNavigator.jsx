@@ -10,12 +10,15 @@ import { WorkerOnboardingGate } from "./WorkerOnboardingGate";
 import { OfflineAttendanceQueue } from "@/offline/attendanceQueue";
 import { registerForPushNotifications, subscribeToForegroundMessages } from "@/lib/pushNotifications";
 import { colors } from "@/theme";
+import { usePrefsStore } from "@/stores/prefsStore";
 
 export function RootNavigator() {
   const { accessToken, user, hydrated, hydrate } = useAuthStore();
 
   useEffect(() => {
     hydrate();
+    // Saved accent colour (Settings) is applied before the first screen paints.
+    usePrefsStore.getState().hydrate();
   }, [hydrate]);
 
   // Attempt an offline-queue sync on app launch, in case actions were queued
