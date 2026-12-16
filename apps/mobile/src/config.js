@@ -8,7 +8,7 @@ import { RELEASE_VERSION } from "@ananta/constants/src/version";
  *  - Deployed/tunnel:   https://<your-public-api-host>/api/v1
  */
 // export const API_BASE_URL = "http://10.0.2.2:4000/api/v1";
-export const API_BASE_URL = "https://manager-seafood-park-pathology.trycloudflare.com/api/v1";
+export const API_BASE_URL = "https://magnitude-pavilion-roller-monetary.trycloudflare.com/api/v1";
 
 
 /** This build's release version — single source: @ananta/constants. */
